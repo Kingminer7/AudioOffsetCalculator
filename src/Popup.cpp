@@ -5,6 +5,12 @@
 bool OffsetCalcPopup::init(CCTextInputNode* node) {
     if (!Popup::init(240, 160)) return false;
     setTitle("Audio Sync Calculator");
+    setID("OffsetCalcPopup"_spr);
+    m_mainLayer->setID("main-layer");
+    m_buttonMenu->setID("button-menu");
+    m_title->setID("title-label");
+    m_closeBtn->setID("close-button");
+    m_bgSprite->setID("background");
 
     m_input = node;
 
@@ -16,9 +22,14 @@ bool OffsetCalcPopup::init(CCTextInputNode* node) {
         m_presses.clear();
         m_label->setString(fmt::format("{}/{}", m_presses.size(), m_cycles).c_str());
         auto sequence = CCSequence::create(
-            CCCallFunc::create(this, callfunc_selector(OffsetCalcPopup::onKick)),
+            CallFuncExt::create([this] {
+                m_current++;
+                FMODAudioEngine::sharedEngine()->playEffect("kick.ogg"_spr);
+            }),
             CCDelayTime::create(0.75f),
-            CCCallFunc::create(this, callfunc_selector(OffsetCalcPopup::onSnare)),
+            CallFuncExt::create([] {
+                FMODAudioEngine::sharedEngine()->playEffect("snare.ogg"_spr);
+            }),
             CCDelayTime::create(0.75f),
             nullptr
         );
@@ -28,8 +39,8 @@ bool OffsetCalcPopup::init(CCTextInputNode* node) {
             repeatAction
         ));
     });
-    static_cast<CCNodeRGBA*>(m_startBtn->getDisplayNode())->setCascadeColorEnabled(true);
-    m_startBtn->setID("start-btn");
+    typeinfo_cast<CCNodeRGBA*>(m_startBtn->getDisplayNode())->setCascadeColorEnabled(true);
+    m_startBtn->setID("start-button");
 
     m_syncBtn = Button::createWithNode(ButtonSprite::create("Sync", 70, 0, 1.f, false, "goldFont.fnt", "GJ_button_02.png", 35.0));
     m_syncBtn->setSelectCallback([this](auto) {
@@ -38,61 +49,54 @@ bool OffsetCalcPopup::init(CCTextInputNode* node) {
         m_label->setString(fmt::format("{}/{}", m_presses.size(), m_cycles).c_str());
         if (m_presses.size() >= m_cycles) {
             long offset = 0;
-            for (size_t i = 0; i < m_presses.size(); i++) {
+            for (long i = 0; i < m_presses.size(); i++) {
                 offset += m_presses[i] - (m_startStamp + 1050 + 1500 * i);
             }
-            offset = std::clamp(offset / (long) m_presses.size(), 0L, 10000L);
+            offset = std::clamp(offset / static_cast<long>(m_presses.size()), 0L, 10000L);
             m_input->setString(numToString(offset));
             Notification::create(fmt::format("Set offset to {} ms.", offset).c_str(), NotificationIcon::Success)->show();
             m_syncBtn->setVisible(false);
             m_startBtn->setVisible(true);
         }
     });
-    static_cast<CCNodeRGBA*>(m_syncBtn->getDisplayNode())->setCascadeColorEnabled(true);
-    m_syncBtn->setClickAnimation(CCSequence::createWithTwoActions(ColorTo::create(0, {150, 150, 150}), ColorTo::create(.3, {255, 255, 255})));
-    m_syncBtn->setID("sync-btn");
+    typeinfo_cast<CCNodeRGBA*>(m_syncBtn->getDisplayNode())->setCascadeColorEnabled(true);
+    m_syncBtn->setClickAnimation(CCSequence::createWithTwoActions(CCTintTo::create(0, 150, 150, 150), CCTintTo::create(.3, 255, 255, 255)));
+    m_syncBtn->setID("sync-button");
     m_syncBtn->setVisible(false);
 
-    m_label = CCLabelBMFont::create(fmt::format("0/{}", Mod::get()->getSettingValue<int>("audio-cycles")).c_str(), "chatFont.fnt");
-    m_mainLayer->addChildAtPosition(m_label, Anchor::Top, {0, -98});
+    m_label = Label::create(fmt::format("0/{}", Mod::get()->getSettingValue<int>("audio-cycles")), "chatFont.fnt");
+    m_label->setID("count-label");
+    m_label->setScale(.9f);
+    m_mainLayer->addChildAtPosition(m_label, Anchor::Center, {0, -16.5});
 
-    auto settingsSpr = CCSprite::createWithSpriteFrameName("accountBtn_settings_001.png");
-    settingsSpr->setScale(.875f);
-    auto settings = CCMenuItemSpriteExtra::create(settingsSpr, this, menu_selector(OffsetCalcPopup::onSettings));
-    settings->setID("settings-btn");
+    auto settings = Button::createWithSpriteFrameName("accountBtn_settings_001.png", [](auto) {
+        openSettingsPopup(Mod::get(), true);
+    });
+    settings->setScale(.875f);
+    settings->setID("settings-button");
 
     auto total = (m_startBtn->getScaledContentWidth() + settings->getScaledContentWidth() + 3) / 2;
 
-    m_buttonMenu->addChildAtPosition(settings, Anchor::Center, {total - settings->getScaledContentWidth() / 2, -50});
-    m_buttonMenu->addChildAtPosition(m_startBtn, Anchor::Center, {-total + m_startBtn->getScaledContentWidth() / 2, -50});
-    m_buttonMenu->addChildAtPosition(m_syncBtn, Anchor::Center, {-total + m_startBtn->getScaledContentWidth() / 2, -50});
+    m_buttonMenu->addChildAtPosition(settings, Anchor::Bottom, {total - settings->getScaledContentWidth() / 2, 30});
+    m_buttonMenu->addChildAtPosition(m_startBtn, Anchor::Bottom, {-total + m_startBtn->getScaledContentWidth() / 2, 30});
+    m_buttonMenu->addChildAtPosition(m_syncBtn, Anchor::Bottom, {-total + m_startBtn->getScaledContentWidth() / 2, 30});
 
-    auto lab =
-        TextArea::create("Once you start, press the \"Sync\" button whenever the snare (second) sound plays.",
-                         "chatFont.fnt", 1.f, 210.f, {0.5, 1}, 15.f, false);
-    m_mainLayer->addChildAtPosition(lab, Anchor::Top, {0, -50});
+    auto lab = Label::create("Once you start, press the \"Sync\" button whenever the snare (second) sound plays.", "chatFont.fnt");
+    lab->setMaxWidth(230);
+    lab->setScale(.9f);
+    lab->setAlignment(Label::Alignment::Center);
+    lab->setID("info-label");
+    m_mainLayer->addChildAtPosition(lab, Anchor::Center, {0, 20});
 
+    FMODAudioEngine::sharedEngine()->m_backgroundMusicChannel->getPaused(&m_wasMusicPaused);
     FMODAudioEngine::sharedEngine()->m_backgroundMusicChannel->setPaused(true);
 
     return true;
 }
 
-void OffsetCalcPopup::onSettings(CCObject* sender) {
-    openSettingsPopup(Mod::get(), true);
-}
-
 void OffsetCalcPopup::onClose(CCObject* sender) {
     Popup::onClose(sender);
-    FMODAudioEngine::sharedEngine()->m_backgroundMusicChannel->setPaused(false);
-}
-
-void OffsetCalcPopup::onKick() {
-    m_current++;
-    FMODAudioEngine::sharedEngine()->playEffect("kick.ogg"_spr);
-}
-
-void OffsetCalcPopup::onSnare() {
-    FMODAudioEngine::sharedEngine()->playEffect("snare.ogg"_spr);
+    FMODAudioEngine::sharedEngine()->m_backgroundMusicChannel->setPaused(m_wasMusicPaused);
 }
 
 OffsetCalcPopup* OffsetCalcPopup::create(CCTextInputNode* node) {
@@ -103,58 +107,4 @@ OffsetCalcPopup* OffsetCalcPopup::create(CCTextInputNode* node) {
     }
     delete popup;
     return nullptr;
-}
-
-ColorTo* ColorTo::create(float duration, ccColor3B color) {
-    auto ret = new ColorTo();
-    if (!ret->initWithDuration(duration, color)) {
-        delete ret;
-        return nullptr;
-    }
-    ret->autorelease();
-    return ret;
-}
-
-bool ColorTo::initWithDuration(float duration, ccColor3B color) {
-    if (!CCActionInterval::initWithDuration(duration)) return false;
-    m_endColor = color;
-    return true;
-}
-
-static constexpr ccColor3B operator+(cocos2d::ccColor3B col, const cocos2d::ccColor3B& add) {
-    col.r += add.r;
-    col.g += add.g;
-    col.b += add.b;
-    return col;
-}
-
-static constexpr ccColor3B operator-(cocos2d::ccColor3B col, const cocos2d::ccColor3B& sub) {
-    col.r -= sub.r;
-    col.g -= sub.g;
-    col.b -= sub.b;
-    return col;
-}
-
-static constexpr ccColor3B operator*(cocos2d::ccColor3B col, const float mult) {
-    col.r *= mult;
-    col.g *= mult;
-    col.b *= mult;
-    return col;
-}
-
-void ColorTo::startWithTarget(CCNode* pTarget) {
-    CCActionInterval::startWithTarget(pTarget);
-    auto rgba = static_cast<CCNodeRGBA*>(pTarget);
-    if (!rgba) return;
-    m_startColor = rgba->getColor();
-    m_deltaColor = m_endColor - m_startColor;
-}
-
-
-
-void ColorTo::update(float time) {
-    if (!m_pTarget) return;
-    auto rgba = static_cast<CCNodeRGBA*>(m_pTarget);
-    if (!rgba) return;
-    rgba->setColor(m_startColor + m_deltaColor * time);
 }
