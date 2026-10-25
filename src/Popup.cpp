@@ -1,49 +1,54 @@
 #include "Popup.hpp"
 #include <Geode/ui/GeodeUI.hpp>
 #include <Geode/Geode.hpp>
+#include <UIBuilder.hpp>
 
-bool OffsetCalcPopup::init(CCTextInputNode* node) {
-    if (!Popup::init(240, 160)) return false;
+bool OffsetCalcPopup::init(CCTextInputNode* node, bool oldDesign) {
+    if (!Popup::init(240, 160, oldDesign ? "GJ_square01.png" : "GJ_square07.png")) return false;
     setTitle("Audio Sync Calculator");
     setID("OffsetCalcPopup"_spr);
-    m_mainLayer->setID("main-layer");
-    m_buttonMenu->setID("button-menu");
-    m_title->setID("title-label");
-    m_closeBtn->setID("close-button");
-    m_bgSprite->setID("background");
+    if (!oldDesign) Build<NineSlice>::create("GJ_square06.png")
+        .id("background-inner")
+        .color(80, 87, 105)
+        .pos(CCDirector::get()->getWinSize() / 2)
+        .with([this](auto node) {
+            // i am 99% sure this will never be nullptr but you never know
+            if (auto layout = typeinfo_cast<CopySizeLayout*>(m_mainLayer->getLayout())) layout->add(node);
+        })
+        .parent(m_mainLayer);
 
     m_input = node;
 
-    m_startBtn = Button::createWithNode(ButtonSprite::create("Start", 70, 0, 1.f, false, "goldFont.fnt", "GJ_button_01.png", 35.0), [this](auto) {
+    auto container = Build<CCNode>::create()
+        .id("button-container")
+        .anchorPoint(.5, .5)
+        .contentSize(200, 40)
+        .layout(RowLayout::create()->setAutoScale(false))
+        .parentAtPos(m_mainLayer, Anchor::Bottom, {0, 30});
+
+    m_startBtn = Build(Button::createWithNode(Build(ButtonSprite::create("Start", 70, 0, 1.f, false, "goldFont.fnt", oldDesign ? "GJ_button_01.png" : "GJ_button_04.png", 35.0)).cascadeColor(true), [this, node = container.collect()](auto) {
         m_startBtn->setVisible(false);
         m_syncBtn->setVisible(true);
+        node->updateLayout();
         m_startStamp = duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
         m_cycles = Mod::get()->getSettingValue<int>("audio-cycles");
         m_presses.clear();
         m_label->setString(fmt::format("{}/{}", m_presses.size(), m_cycles).c_str());
-        auto sequence = CCSequence::create(
-            CallFuncExt::create([this] {
-                m_current++;
-                FMODAudioEngine::sharedEngine()->playEffect("kick.ogg"_spr);
-            }),
-            CCDelayTime::create(0.75f),
-            CallFuncExt::create([] {
-                FMODAudioEngine::sharedEngine()->playEffect("snare.ogg"_spr);
-            }),
-            CCDelayTime::create(0.75f),
-            nullptr
-        );
-        auto repeatAction = CCRepeat::create(sequence, m_cycles);
-        this->runAction(CCSequence::createWithTwoActions(
-            CCDelayTime::create(0.3f),
-            repeatAction
-        ));
-    });
-    typeinfo_cast<CCNodeRGBA*>(m_startBtn->getDisplayNode())->setCascadeColorEnabled(true);
-    m_startBtn->setID("start-button");
+        this->runAction(CCSequence::createWithTwoActions(CCDelayTime::create(0.3f), CCRepeat::create(CCSequence::create(CallFuncExt::create([this] {
+            m_current++;
+            FMODAudioEngine::sharedEngine()->playEffect("kick.ogg"_spr);
+        }), CCDelayTime::create(0.75f), CallFuncExt::create([] {
+            FMODAudioEngine::sharedEngine()->playEffect("snare.ogg"_spr);
+        }), CCDelayTime::create(0.75f), nullptr), m_cycles)));
+    })).id("start-button").parent(container);
 
-    m_syncBtn = Button::createWithNode(ButtonSprite::create("Sync", 70, 0, 1.f, false, "goldFont.fnt", "GJ_button_02.png", 35.0));
+    m_syncBtn = Build(Button::createWithNode(Build(ButtonSprite::create("Sync", 70, 0, 1.f, false, "goldFont.fnt", oldDesign ? "GJ_button_02.png" : "GJ_button_04.png", 35.0)).cascadeColor(true)))
+        .id("sync-button")
+        .visible(false)
+        .layoutOpts(AxisLayoutOptions::create()->setLength(m_startBtn->getContentWidth()))
+        .parent(container);
     m_syncBtn->setSelectCallback([this](auto) {
+        if (!m_syncBtn->isVisible()) return;
         m_presses.push_back(duration_cast<std::chrono::milliseconds>(
         std::chrono::system_clock::now().time_since_epoch()).count());
         m_label->setString(fmt::format("{}/{}", m_presses.size(), m_cycles).c_str());
@@ -59,37 +64,36 @@ bool OffsetCalcPopup::init(CCTextInputNode* node) {
             m_startBtn->setVisible(true);
         }
     });
-    typeinfo_cast<CCNodeRGBA*>(m_syncBtn->getDisplayNode())->setCascadeColorEnabled(true);
     m_syncBtn->setClickAnimation(CCSequence::createWithTwoActions(CCTintTo::create(0, 150, 150, 150), CCTintTo::create(.3, 255, 255, 255)));
-    m_syncBtn->setID("sync-button");
-    m_syncBtn->setVisible(false);
 
-    m_label = Label::create(fmt::format("0/{}", Mod::get()->getSettingValue<int>("audio-cycles")), "chatFont.fnt");
-    m_label->setID("count-label");
-    m_label->setScale(.9f);
-    m_mainLayer->addChildAtPosition(m_label, Anchor::Center, {0, -16.5});
+    m_label = Build<Label>::create(fmt::format("0/{}", Mod::get()->getSettingValue<int>("audio-cycles")), "chatFont.fnt")
+        .id("count-label")
+        .scale(.9f)
+        .parentAtPos(m_mainLayer, Anchor::Center, {0, -16.5});
 
-    auto settings = Button::createWithSpriteFrameName("accountBtn_settings_001.png", [](auto) {
-        openSettingsPopup(Mod::get(), true);
-    });
-    settings->setScale(.875f);
-    settings->setID("settings-button");
+    Build(Button::createWithNode(Build<NineSlice>::create("GJ_button_04.png").contentSize(35.f, 35.f), [](auto) {
+        openSettingsPopup(Mod::get());
+    })).id("settings-button")
+        .child(Build<CCSprite>::createSpriteName("geode.loader/settings.png")
+            .scale(.725f)
+            .setAnchorOpts(Anchor::Center))
+        .layout(AnchorLayout::create())
+        .parent(container);
 
-    auto total = (m_startBtn->getScaledContentWidth() + settings->getScaledContentWidth() + 3) / 2;
-
-    m_buttonMenu->addChildAtPosition(settings, Anchor::Bottom, {total - settings->getScaledContentWidth() / 2, 30});
-    m_buttonMenu->addChildAtPosition(m_startBtn, Anchor::Bottom, {-total + m_startBtn->getScaledContentWidth() / 2, 30});
-    m_buttonMenu->addChildAtPosition(m_syncBtn, Anchor::Bottom, {-total + m_startBtn->getScaledContentWidth() / 2, 30});
-
-    auto lab = Label::create("Once you start, press the \"Sync\" button whenever the snare (second) sound plays.", "chatFont.fnt");
-    lab->setMaxWidth(230);
-    lab->setScale(.9f);
-    lab->setAlignment(Label::Alignment::Center);
-    lab->setID("info-label");
-    m_mainLayer->addChildAtPosition(lab, Anchor::Center, {0, 20});
+    Build<Label>::create("Once you start, press the \"Sync\" button whenever the snare (second) sound plays.", "chatFont.fnt")
+        .scale(.9f)
+        .id("info-label")
+        .with([](auto lab) {
+            lab->setMaxWidth(230);
+            lab->setAlignment(Label::Alignment::Center);
+        })
+        .parentAtPos(m_mainLayer, Anchor::Center, {0, 20});
 
     FMODAudioEngine::sharedEngine()->m_backgroundMusicChannel->getPaused(&m_wasMusicPaused);
     FMODAudioEngine::sharedEngine()->m_backgroundMusicChannel->setPaused(true);
+
+    container.updateLayout();
+    m_mainLayer->updateLayout();
 
     return true;
 }
@@ -99,9 +103,9 @@ void OffsetCalcPopup::onClose(CCObject* sender) {
     FMODAudioEngine::sharedEngine()->m_backgroundMusicChannel->setPaused(m_wasMusicPaused);
 }
 
-OffsetCalcPopup* OffsetCalcPopup::create(CCTextInputNode* node) {
+OffsetCalcPopup* OffsetCalcPopup::create(CCTextInputNode* node, bool oldDesign) {
     auto popup = new OffsetCalcPopup();
-    if (popup->init(node)) {
+    if (popup->init(node, oldDesign)) {
         popup->autorelease();
         return popup;
     }

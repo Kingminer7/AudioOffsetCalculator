@@ -1,3 +1,8 @@
+# 1.1.7
+
+- Update to Geode v6 / GD 2.2091
+- Match the UI with 2.209's settings menu
+
 # 1.1.6
 
 - Fix a crash when used with Settings+

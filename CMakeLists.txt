@@ -25,3 +25,9 @@ endif()
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
 setup_geode_mod(${PROJECT_NAME})
+
+set(EMERALD_ADD_UIBUILDER ON)
+set(EMERALD_SKIP_ALL ON)
+CPMAddPackage("gh:kingminer7/emerald#main")
+
+target_link_libraries(${PROJECT_NAME} Emerald)

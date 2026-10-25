@@ -17,9 +17,9 @@ protected:
     std::vector<long> m_presses;
     bool m_wasMusicPaused = false;
 
-    bool init(CCTextInputNode* node);
+    bool init(CCTextInputNode* node, bool oldDesign);
 public:
-    static OffsetCalcPopup* create(CCTextInputNode* node);
+    static OffsetCalcPopup* create(CCTextInputNode* node, bool oldDesign = false);
 
     void onClose(CCObject* sender) override;
 };

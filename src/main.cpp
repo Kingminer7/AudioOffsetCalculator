@@ -1,15 +1,15 @@
 #include <Geode/Geode.hpp>
 #include <Geode/ui/GeodeUI.hpp>
 #include <Geode/modify/GameSettingsLayer.hpp>
+#include <Geode/modify/MoreOptionsLayer.hpp>
 // #include <alphalaneous.alphas_geode_utils/include/ObjectModify.hpp>
+#include <UIBuilder.hpp>
+
 #include "Popup.hpp"
 
 using namespace geode::prelude;
 
-class $modify(CalcOptionsLayer, GameSettingsLayer) {
-    struct Fields {
-        CCMenuItemSpriteExtra* offsetCalc;
-    };
+class $modify(CalcSettingsLayer, GameSettingsLayer) {
 
     bool init(GJBaseGameLayer* bgl, int p1) {
         if (!GameSettingsLayer::init(bgl, p1)) return false;
@@ -19,8 +19,7 @@ class $modify(CalcOptionsLayer, GameSettingsLayer) {
             return true;
         }
         auto input = typeinfo_cast<CCTextInputNode*>(menu->getChildByID("input"));
-        m_fields->offsetCalc = CCMenuItemExt::createSpriteExtra(
-            // thanks robtop (i stole- "borrowed" your code)
+        auto btn = Build(CCMenuItemExt::createSpriteExtra(
             ButtonSprite::create("Calc" /* (short for calculator) */, 0x46, 0, 0.6, false, "goldFont.fnt", "GJ_button_04.png", 25.0),
             [this, input](auto) {
                 if (!input) return FLAlertLayer::create(
@@ -30,21 +29,55 @@ class $modify(CalcOptionsLayer, GameSettingsLayer) {
                 )->show();
                 OffsetCalcPopup::create(input)->show();
             }
-        );
-        m_fields->offsetCalc->setScale(.84f);
-        m_fields->offsetCalc->m_baseScale = .84f;
-        m_fields->offsetCalc->setID("offset-calc"_spr);
-        m_fields->offsetCalc->setVisible(false);
-        m_fields->offsetCalc->setPosition({150, 31.9});
+        )).scale(.84f)
+            .id("offset-calc"_spr)
+            .visible(false)
+            .pos({150, 31.9})
+            .visible(m_page == 7)
+            .parent(menu);
 
-        m_mainLayer->getChildByID("audio-offset")->addChild(m_fields->offsetCalc);
-        addObjectToPage(m_fields->offsetCalc, 7); // tab
-        addObjectToGroup(m_fields->offsetCalc, 0); // page of tab
-        m_fields->offsetCalc->setVisible(m_page == 7);
+        btn->m_baseScale = .84f;
+        addObjectToPage(btn, 7); // tab
+        addObjectToGroup(btn, 0); // page of tab
+
+        // this thing is bad
+        auto slider = menu->getChildByID("slider");
+        slider->setScale(0); // it becomes visible again on page switch so uh setvisible isnt an option
 
         return true;
     }
 };
+
+#if defined(GEODE_IS_MACOS) || defined(GEODE_IS_ANDROID)
+
+class $modify(CalcOptionsLayer, MoreOptionsLayer) {
+    bool init() {
+        if (!MoreOptionsLayer::init()) return false;
+
+        auto btn = Build(CCMenuItemExt::createSpriteExtra(
+            ButtonSprite::create("Calc" /* (short for calculator) */, 0x46, 0, 0.6, false, "goldFont.fnt", "GJ_button_04.png", 25.0),
+            [this](auto) {
+                if (!m_offsetInput) return FLAlertLayer::create(
+                    "Error",
+                    "The audio offset input could not be found. Before reporting as a bug, check if you have another mod that changes the settings menu.",
+                    "Ok"
+                )->show();
+                OffsetCalcPopup::create(m_offsetInput, true)->show();
+            }
+        ))
+            .id("offset-calc"_spr)
+            .visible(false)
+            .pos({-40, -105})
+            .parent(m_buttonMenu);
+        objectsForPage(5)->addObject(btn);
+
+        getChildByIDRecursive("fmod-debug-button")->setPositionY(-105);
+
+        return true;
+    }
+};
+
+#endif
 
 // class $nodeModify(MySettingCell, SettingCell) {
 //     void modify() {
