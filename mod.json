@@ -1,5 +1,5 @@
 {
-    "geode": "5.11.2",
+    "geode": "6.0.0-alpha.2",
     "gd": {
         "win": "2.2091",
         "android": "2.2091",
@@ -23,6 +23,13 @@
         "source": "https://codeberg.org/km7dev/AudioOffsetCalculator"
     },
     "settings": {
+        "open-btn": {
+            "type": "button",
+            "buttons": {
+                "open": "Open Popup"
+            },
+            "description": "Opens the popup."
+        },
         "audio-cycles": {
             "type": "int",
             "default": 8,

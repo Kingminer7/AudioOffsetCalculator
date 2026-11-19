@@ -1,60 +1,61 @@
 #include <Geode/Geode.hpp>
-#include <Geode/ui/GeodeUI.hpp>
 #include <Geode/modify/GameSettingsLayer.hpp>
 #include <Geode/modify/MoreOptionsLayer.hpp>
 // #include <alphalaneous.alphas_geode_utils/include/ObjectModify.hpp>
-#include <UIBuilder.hpp>
+#include <emerald/make/Make.hpp>
 
 #include "Popup.hpp"
 
 using namespace geode::prelude;
+using namespace emerald;
 
 class $modify(CalcSettingsLayer, GameSettingsLayer) {
-
-    bool init(GJBaseGameLayer* bgl, int p1) {
-        if (!GameSettingsLayer::init(bgl, p1)) return false;
-        auto menu = m_mainLayer->getChildByID("audio-offset");
-        if (!menu) {
-            log::error("Missing the audio offset menu! This is probably bad.");
-            return true;
-        }
-        auto input = typeinfo_cast<CCTextInputNode*>(menu->getChildByID("input"));
-        auto btn = Build(CCMenuItemExt::createSpriteExtra(
-            ButtonSprite::create("Calc" /* (short for calculator) */, 0x46, 0, 0.6, false, "goldFont.fnt", "GJ_button_04.png", 25.0),
-            [this, input](auto) {
-                if (!input) return FLAlertLayer::create(
-                    "Error",
-                    "The audio offset input could not be found. Before reporting as a bug, check if you have another mod that changes the settings menu.",
-                    "Ok"
-                )->show();
-                OffsetCalcPopup::create(input)->show();
+    void addSpecialContent() {
+        GameSettingsLayer::addSpecialContent();
+        // node ids are added after this and i dont really feel like hooking create so yeah
+        runAction(CallFuncExt::create([this] {
+            auto menu = m_mainLayer->getChildByID("audio-offset");
+            if (!menu) {
+                log::error("Missing the audio offset menu! This is probably bad.");
+                return;
             }
-        )).scale(.84f)
-            .id("offset-calc"_spr)
-            .visible(false)
-            .pos({150, 31.9})
-            .visible(m_page == 7)
-            .parent(menu);
+            auto input = typeinfo_cast<CCTextInputNode*>(menu->getChildByID("input"));
+            auto btn = Make<CCMenuItemSpriteExtra>::createCB(
+                ButtonSprite::create("Calc" /* (short for calculator) */, 0x46, 0, 0.6, false, "goldFont.fnt", "GJ_button_04.png", 25.0),
+                [this, input](auto) {
+                    if (!input) return FLAlertLayer::create(
+                        "Error",
+                        "The audio offset input could not be found. Before reporting as a bug, check if you have another mod that changes the settings menu.",
+                        "Ok"
+                    )->show();
+                    OffsetCalcPopup::create(input, OffsetCalcPopup::PopupDesign::RobVibeCoder)->show();
+                }
+            ).scale(.84f)
+                .baseScale(.84f)
+                .id("offset-calc"_spr)
+                .visible(false)
+                .pos({150, 31.9})
+                .visible(m_page == 7)
+                .parent(menu);
 
-        btn->m_baseScale = .84f;
-        addObjectToPage(btn, 7); // tab
-        addObjectToGroup(btn, 0); // page of tab
+            addObjectToPage(btn, 7); // tab
+            addObjectToGroup(btn, 0); // page of tab
 
-        // this thing is bad
-        auto slider = menu->getChildByID("slider");
-        slider->setScale(0); // it becomes visible again on page switch so uh setvisible isnt an option
-
-        return true;
+            // this thing is bad.
+            auto slider = menu->getChildByType<Slider>();
+            slider->setScale(0); // it becomes visible again on page switch so uh setvisible isnt an option
+        }));
     }
 };
 
+// optimized out on windows and ios
 #if defined(GEODE_IS_MACOS) || defined(GEODE_IS_ANDROID)
 
 class $modify(CalcOptionsLayer, MoreOptionsLayer) {
     bool init() {
         if (!MoreOptionsLayer::init()) return false;
 
-        auto btn = Build(CCMenuItemExt::createSpriteExtra(
+        auto btn = Make(CCMenuItemExt::createSpriteExtra(
             ButtonSprite::create("Calc" /* (short for calculator) */, 0x46, 0, 0.6, false, "goldFont.fnt", "GJ_button_04.png", 25.0),
             [this](auto) {
                 if (!m_offsetInput) return FLAlertLayer::create(
@@ -62,7 +63,7 @@ class $modify(CalcOptionsLayer, MoreOptionsLayer) {
                     "The audio offset input could not be found. Before reporting as a bug, check if you have another mod that changes the settings menu.",
                     "Ok"
                 )->show();
-                OffsetCalcPopup::create(m_offsetInput, true)->show();
+                OffsetCalcPopup::create(m_offsetInput, OffsetCalcPopup::PopupDesign::RobTop)->show();
             }
         ))
             .id("offset-calc"_spr)
@@ -79,6 +80,7 @@ class $modify(CalcOptionsLayer, MoreOptionsLayer) {
 
 #endif
 
+// TODO 2.2091: When AGU / Settings+ are ported
 // class $nodeModify(MySettingCell, SettingCell) {
 //     void modify() {
 //         if (getID() != "Song Offset (MS)") return;
@@ -95,3 +97,15 @@ class $modify(CalcOptionsLayer, MoreOptionsLayer) {
 //         this->getChildByID("button-menu")->addChild(offsetCalc);
 //     }
 // };
+
+$on_mod(Loaded) {
+    ButtonSettingPressedEventV3(Mod::get(), "open-btn").listen([] (auto buttonKey) {
+        if (buttonKey == "open") {
+            if (CCScene::get()->getChildByType<OffsetCalcPopup>()) {
+                FLAlertLayer::create("Sorry!", "Only one instance of the popup can be open at a time.", "Ok")->show();
+                return;
+            }
+            OffsetCalcPopup::create(nullptr, OffsetCalcPopup::PopupDesign::Geode)->show();
+        }
+    }).leak();
+}

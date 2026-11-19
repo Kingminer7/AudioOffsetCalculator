@@ -1,25 +1,29 @@
 #pragma once
 
-// #include <Geode/Geode.hpp>
 #include <Geode/ui/Button.hpp>
+#include <Geode/ui/Popup.hpp>
 
-using namespace geode::prelude;
-
-class OffsetCalcPopup final : public Popup {
+class OffsetCalcPopup final : public geode::Popup {
+public:
+    enum class PopupDesign {
+        RobTop = 0,
+        RobVibeCoder = 1,
+        Geode = 2,
+    };
 protected:
-    Button* m_startBtn = nullptr;
-    Button* m_syncBtn = nullptr;
+    geode::Button* m_startBtn = nullptr;
+    geode::Button* m_syncBtn = nullptr;
     CCTextInputNode* m_input = nullptr;
-    Label* m_label = nullptr;
-    long m_startStamp = 0;
+    geode::Label* m_label = nullptr;
+    asp::Instant m_startTime;
+    std::vector<asp::Instant> m_presses;
     int m_current = 0;
     int m_cycles = 0;
-    std::vector<long> m_presses;
     bool m_wasMusicPaused = false;
 
-    bool init(CCTextInputNode* node, bool oldDesign);
+    bool init(CCTextInputNode* node, PopupDesign design);
 public:
-    static OffsetCalcPopup* create(CCTextInputNode* node, bool oldDesign = false);
-
     void onClose(CCObject* sender) override;
+
+    static OffsetCalcPopup* create(CCTextInputNode* node, PopupDesign design);
 };
