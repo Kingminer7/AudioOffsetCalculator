@@ -30,8 +30,8 @@ bool OffsetCalcPopup::init(CCTextInputNode* node, PopupDesign design) {
         }
         case PopupDesign::Geode: {
             if (!Popup::init(240, 160, "GE_square01.png"_gode)) return false;
-            setCloseButtonSpr(Make<CircleButtonSprite>::createFrameName("close.png"_gode, .85f,
-                isGeodeTheme(false) ? CircleBaseColor::DarkPurple : CircleBaseColor::Green).scale(.8f));
+            setCloseButtonSpr(CircleButtonSprite::createWithSpriteFrameName("close.png"_gode, .85f,
+                isGeodeTheme(false) ? CircleBaseColor::DarkPurple : CircleBaseColor::Green), .8f);
             break;
         }
     }
