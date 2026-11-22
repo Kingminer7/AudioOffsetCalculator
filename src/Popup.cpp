@@ -115,6 +115,8 @@ bool OffsetCalcPopup::init(CCTextInputNode* node, PopupDesign design) {
                 auto res = std::clamp(total / m_cycles, 0, 10000);
                 if (m_input) {
                     m_input->setString(numToString(res));
+                } else if (m_spInput) {
+                    m_spInput->setString(numToString(res));
                 } else {
                     FMODAudioEngine::get()->m_musicOffset = res;
                 }
@@ -161,6 +163,17 @@ void OffsetCalcPopup::onClose(CCObject* sender) {
 OffsetCalcPopup* OffsetCalcPopup::create(CCTextInputNode* node, PopupDesign oldDesign) {
     auto popup = new OffsetCalcPopup();
     if (popup->init(node, oldDesign)) {
+        popup->autorelease();
+        return popup;
+    }
+    delete popup;
+    return nullptr;
+}
+
+OffsetCalcPopup* OffsetCalcPopup::create(PopupDesign oldDesign, TextInput* node) {
+    auto popup = new OffsetCalcPopup();
+    popup->m_spInput = node;
+    if (popup->init(nullptr, oldDesign)) {
         popup->autorelease();
         return popup;
     }

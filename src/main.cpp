@@ -1,7 +1,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/GameSettingsLayer.hpp>
 #include <Geode/modify/MoreOptionsLayer.hpp>
-// #include <alphalaneous.alphas_geode_utils/include/ObjectModify.hpp>
+#include <alphalaneous.alphas_geode_utils/ObjectModify.hpp>
 #include <emerald/make/Make.hpp>
 
 #include "Popup.hpp"
@@ -81,22 +81,22 @@ class $modify(CalcOptionsLayer, MoreOptionsLayer) {
 #endif
 
 // TODO 2.2091: When AGU / Settings+ are ported
-// class $nodeModify(MySettingCell, SettingCell) {
-//     void modify() {
-//         if (getID() != "Song Offset (MS)") return;
-//         // thanks robtop (i stole- "borrowed" your code)
-//         auto spr = ButtonSprite::create("Sync", 0x46, 0, 0.6, false, "goldFont.fnt", "GJ_button_04.png", 25.0);
-//         spr->setScale(.75f);
-//         auto offsetCalc = CCMenuItemExt::createSpriteExtra(spr, [this](auto btn) {
-//             auto gti = static_cast<TextInput*>(this->getChildByIDRecursive("input"));
-//             if (!gti) return FLAlertLayer::create("Error", "The audio offset input could not be found.", "Ok")->show();
-//             OffsetCalcPopup::create(gti->getInputNode())->show();
-//         });
-//         offsetCalc->setID("offset-calc");
-//         offsetCalc->setPosition({-90.f, 0});
-//         this->getChildByID("button-menu")->addChild(offsetCalc);
-//     }
-// };
+class $nodeModify(MySettingCell, SettingCell) {
+    void modify() {
+        if (getID() != "Song Offset (MS)") return;
+        // thanks robtop (i stole- "borrowed" your code)
+        auto spr = ButtonSprite::create("Sync", 0x46, 0, 0.6, false, "goldFont.fnt", "GJ_button_04.png", 25.0);
+        spr->setScale(.75f);
+        auto offsetCalc = CCMenuItemExt::createSpriteExtra(spr, [this](auto btn) {
+            auto gti = static_cast<TextInput*>(this->getChildByIDRecursive("input"));
+            if (!gti) return FLAlertLayer::create("Error", "The audio offset input could not be found.", "Ok")->show();
+            OffsetCalcPopup::create(OffsetCalcPopup::PopupDesign::RobTop, gti)->show();
+        });
+        offsetCalc->setID("offset-calc");
+        offsetCalc->setPosition({-90.f, 0});
+        this->getChildByID("button-menu")->addChild(offsetCalc);
+    }
+};
 
 $on_mod(Loaded) {
     ButtonSettingPressedEventV3(Mod::get(), "open-btn").listen([] (auto buttonKey) {

@@ -14,6 +14,7 @@ protected:
     geode::Button* m_startBtn = nullptr;
     geode::Button* m_syncBtn = nullptr;
     CCTextInputNode* m_input = nullptr;
+    geode::TextInput* m_spInput = nullptr;
     geode::Label* m_label = nullptr;
     asp::Instant m_startTime;
     std::vector<asp::Instant> m_presses;
@@ -26,4 +27,5 @@ public:
     void onClose(CCObject* sender) override;
 
     static OffsetCalcPopup* create(CCTextInputNode* node, PopupDesign design);
+    static OffsetCalcPopup* create(PopupDesign design, geode::TextInput* node);
 };

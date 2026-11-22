@@ -2,6 +2,7 @@
 
 - Update to Geode v6 / GD 2.2091
 - Match the UI with 2.209's settings menu
+- Added button to settings popup
 
 # 1.1.6
 
