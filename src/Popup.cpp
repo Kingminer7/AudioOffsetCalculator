@@ -100,31 +100,7 @@ bool OffsetCalcPopup::init(CCTextInputNode* node, PopupDesign design) {
         .visible(false)
         .layoutOpts(AxisLayoutOptions::create()->setLength(m_startBtn->getContentWidth()))
         .parent(container)
-        .setOnSelect([this](auto) {
-            if (!m_syncBtn->isVisible()) return;
-            m_presses.push_back(asp::Instant::now());
-            m_label->setString(fmt::format("{}/{}", m_presses.size(), m_cycles).c_str());
-
-            if (m_presses.size() >= m_cycles) {
-                stopAllActions();
-                int total = 0;
-                for (int i = 0; i < m_presses.size(); i++) {
-                    auto& press = m_presses.at(i);
-                    total += press.durationSince(m_startTime.saturatingAdd(asp::Duration::fromSecs(1.5f * i))).millis<int>() - 1500;
-                }
-                auto res = std::clamp(total / m_cycles, 0, 10000);
-                if (m_input) {
-                    m_input->setString(numToString(res));
-                } else if (m_spInput) {
-                    m_spInput->setString(numToString(res));
-                } else {
-                    FMODAudioEngine::get()->m_musicOffset = res;
-                }
-                Notification::create(fmt::format("Set offset to {}ms.", res).c_str(), NotificationIcon::Success)->show();
-                m_syncBtn->setVisible(false);
-                m_startBtn->setVisible(true);
-            }
-        })
+        .setOnSelect([this](auto) { onSync(); })
         .clickAnim(CCSequence::createWithTwoActions(CCTintTo::create(0, 150, 150, 150), CCTintTo::create(.3, 255, 255, 255)));
 
     m_label = Make<Label>::create(fmt::format("0/{}", Mod::get()->getSettingValue<int>("audio-cycles")), "chatFont.fnt")
@@ -145,6 +121,13 @@ bool OffsetCalcPopup::init(CCTextInputNode* node, PopupDesign design) {
         .align(Label::Alignment::Center)
         .parentAtPos(m_mainLayer, Anchor::Center, {0, 20});
 
+    addEventListener(
+        KeybindSettingPressedEventV3(Mod::get(), "sync-key"),
+        [this](Keybind const&, bool down, bool repeat, double) {
+            if (down && !repeat) onSync();
+        }
+    );
+
     auto channel = FMODAudioEngine::sharedEngine()->m_backgroundMusicChannel;
     channel->getPaused(&m_wasMusicPaused);
     channel->setPaused(true);
@@ -153,6 +136,32 @@ bool OffsetCalcPopup::init(CCTextInputNode* node, PopupDesign design) {
     m_mainLayer->updateLayout();
 
     return true;
+}
+
+void OffsetCalcPopup::onSync() {
+    if (!m_syncBtn->isVisible()) return;
+    m_presses.push_back(asp::Instant::now());
+    m_label->setString(fmt::format("{}/{}", m_presses.size(), m_cycles).c_str());
+
+    if (m_presses.size() >= m_cycles) {
+        stopAllActions();
+        int total = 0;
+        for (int i = 0; i < m_presses.size(); i++) {
+            auto& press = m_presses.at(i);
+            total += press.durationSince(m_startTime.saturatingAdd(asp::Duration::fromSecs(1.5f * i))).millis<int>() - 1500;
+        }
+        auto res = std::clamp(total / m_cycles, 0, 10000);
+        if (m_input) {
+            m_input->setString(numToString(res));
+        } else if (m_spInput) {
+            m_spInput->setString(numToString(res));
+        } else {
+            FMODAudioEngine::get()->m_musicOffset = res;
+        }
+        Notification::create(fmt::format("Set offset to {}ms.", res).c_str(), NotificationIcon::Success)->show();
+        m_syncBtn->setVisible(false);
+        m_startBtn->setVisible(true);
+    }
 }
 
 void OffsetCalcPopup::onClose(CCObject* sender) {

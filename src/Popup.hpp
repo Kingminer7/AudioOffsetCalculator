@@ -23,6 +23,7 @@ protected:
     bool m_wasMusicPaused = false;
 
     bool init(CCTextInputNode* node, PopupDesign design);
+    void onSync();
 public:
     void onClose(CCObject* sender) override;
 
