@@ -28,12 +28,16 @@ class $modify(CalcSettingsLayer, GameSettingsLayer) {
                         "The audio offset input could not be found. Before reporting as a bug, check if you have another mod that changes the settings menu.",
                         "Ok"
                     )->show();
+                    if (PlayLayer::get()) return FLAlertLayer::create(
+                        "Error",
+                        "Audio Offset Calculator is disabled in levels because of sound issues. Please exit the level to use it.",
+                        "Ok"
+                    )->show();
                     OffsetCalcPopup::create(input, RobVibed2209)->show();
                 }
             ).scale(.84f)
                 .baseScale(.84f)
                 .id("offset-calc"_spr)
-                .visible(false)
                 .pos({150, 31.9})
                 .visible(m_page == 7)
                 .parent(menu);
