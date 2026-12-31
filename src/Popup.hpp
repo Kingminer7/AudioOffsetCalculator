@@ -1,15 +1,10 @@
 #pragma once
 
+#include <emerald/ui/Styling.hpp>
 #include <Geode/ui/Button.hpp>
 #include <Geode/ui/Popup.hpp>
 
 class OffsetCalcPopup final : public geode::Popup {
-public:
-    enum class PopupDesign {
-        RobTop = 0,
-        RobVibeCoder = 1,
-        Geode = 2,
-    };
 protected:
     geode::Button* m_startBtn = nullptr;
     geode::Button* m_syncBtn = nullptr;
@@ -22,11 +17,11 @@ protected:
     int m_cycles = 0;
     bool m_wasMusicPaused = false;
 
-    bool init(CCTextInputNode* node, PopupDesign design);
+    bool init(CCTextInputNode* node, emerald::ui::style::Style style);
     void onSync();
 public:
     void onClose(CCObject* sender) override;
 
-    static OffsetCalcPopup* create(CCTextInputNode* node, PopupDesign design);
-    static OffsetCalcPopup* create(PopupDesign design, geode::TextInput* node);
+    static OffsetCalcPopup* create(CCTextInputNode* node, emerald::ui::style::Style style);
+    static OffsetCalcPopup* create(emerald::ui::style::Style style, geode::TextInput* node);
 };

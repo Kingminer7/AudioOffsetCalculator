@@ -3,7 +3,7 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
-project(AudioOffsetCalculator VERSION 1.1.7)
+project(AudioOffsetCalculator VERSION 1.2.0)
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
     src/*.cpp
@@ -20,8 +20,14 @@ add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
 setup_geode_mod(${PROJECT_NAME})
 
-set(EMERALD_ADD_UIBUILDER ON)
-set(EMERALD_SKIP_ALL ON)
-CPMAddPackage("gh:kingminer7/emerald#main")
+set(EMERALD_SKIP_UTILS ON)
+set(EMERALD_SKIP_ACTIONS ON)
+if (DEFINED ENV{EMERALD_GEODE_LIB})
+    message(STATUS "Found Emerald: $ENV{EMERALD_GEODE_LIB}")
+    add_subdirectory($ENV{EMERALD_GEODE_LIB} ${CMAKE_CURRENT_BINARY_DIR}/emerald)
+else()
+    message(STATUS "Fetching Emerald via CPM")
+    CPMAddPackage("gh:kingminer7/emerald#82b20f1")
+endif()
 
 target_link_libraries(${PROJECT_NAME} Emerald)

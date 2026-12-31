@@ -1,3 +1,8 @@
+# 1.2.0
+
+- Added a keybind for sync ([pull #3 on codeberg by anasisma02](https://codeberg.org/km7dev/AudioOffsetCalculator/pulls/3))
+- Added my standard thanks popup to settings
+
 # 1.1.7
 
 - Update to Geode v6 / GD 2.2091

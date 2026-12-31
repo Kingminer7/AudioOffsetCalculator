@@ -1,40 +1,16 @@
 #include "Popup.hpp"
 
-#include <emerald/make/Make.hpp>
-#include <emerald/utils/Settings.hpp>
-#include <emerald/utils/IDs.hpp>
+#include <emerald/Emerald.hpp>
 #include <Geode/ui/GeodeUI.hpp>
 #include <Geode/ui/Style.hpp>
 #include <Geode/Geode.hpp>
 
 using namespace geode::prelude;
-using namespace emerald;
+using namespace emerald::prelude;
 
-bool OffsetCalcPopup::init(CCTextInputNode* node, PopupDesign design) {
-    switch (design) {
-        case PopupDesign::RobTop: {
-            if (!Popup::init(240, 160, "GJ_square01.png")) return false;
-            break;
-        }
-        case PopupDesign::RobVibeCoder: {
-            if (!Popup::init(240, 160, "GJ_square07.png")) return false;
-            Make<NineSlice>::create("GJ_square06.png")
-                .id("background-inner")
-                .color(80, 87, 105)
-                .pos(CCDirector::get()->getWinSize() / 2)
-                .with([this](auto node) {
-                    if (auto layout = typeinfo_cast<CopySizeLayout*>(m_mainLayer->getLayout())) layout->add(node);
-                })
-                .parent(m_mainLayer);
-            break;
-        }
-        case PopupDesign::Geode: {
-            if (!Popup::init(240, 160, "GE_square01.png"_gode)) return false;
-            setCloseButtonSpr(CircleButtonSprite::createWithSpriteFrameName("close.png"_gode, .85f,
-                isGeodeTheme(false) ? CircleBaseColor::DarkPurple : CircleBaseColor::Green), .8f);
-            break;
-        }
-    }
+bool OffsetCalcPopup::init(CCTextInputNode* node, Style style) {
+    if (!Popup::init(240, 160, getBackgroundSprite(style))) return false;
+    addExtraBackground(this, style);
     setTitle("Audio Sync Calculator");
     setID("OffsetCalcPopup"_spr);
 
@@ -48,16 +24,16 @@ bool OffsetCalcPopup::init(CCTextInputNode* node, PopupDesign design) {
         .parentAtPos(m_mainLayer, Anchor::Bottom, {0, 30});
 
     const char* btnBg = nullptr;
-    switch (design) {
-        case PopupDesign::RobTop: {
+    switch (style) {
+        case Standard: {
             btnBg = "GJ_button_01.png";
             break;
         }
-        case PopupDesign::RobVibeCoder: {
+        case RobVibed2209: {
             btnBg = "GJ_button_04.png";
             break;
         }
-        case PopupDesign::Geode: {
+        case Geode: {
             btnBg = "GE_button_05.png"_gode;
             break;
         }
@@ -169,9 +145,9 @@ void OffsetCalcPopup::onClose(CCObject* sender) {
     FMODAudioEngine::sharedEngine()->m_backgroundMusicChannel->setPaused(m_wasMusicPaused);
 }
 
-OffsetCalcPopup* OffsetCalcPopup::create(CCTextInputNode* node, PopupDesign oldDesign) {
+OffsetCalcPopup* OffsetCalcPopup::create(CCTextInputNode* node, Style style) {
     auto popup = new OffsetCalcPopup();
-    if (popup->init(node, oldDesign)) {
+    if (popup->init(node, style)) {
         popup->autorelease();
         return popup;
     }
@@ -179,10 +155,10 @@ OffsetCalcPopup* OffsetCalcPopup::create(CCTextInputNode* node, PopupDesign oldD
     return nullptr;
 }
 
-OffsetCalcPopup* OffsetCalcPopup::create(PopupDesign oldDesign, TextInput* node) {
+OffsetCalcPopup* OffsetCalcPopup::create(Style style, TextInput* node) {
     auto popup = new OffsetCalcPopup();
     popup->m_spInput = node;
-    if (popup->init(nullptr, oldDesign)) {
+    if (popup->init(nullptr, style)) {
         popup->autorelease();
         return popup;
     }

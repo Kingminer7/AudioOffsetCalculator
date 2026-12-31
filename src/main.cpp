@@ -2,12 +2,12 @@
 #include <Geode/modify/GameSettingsLayer.hpp>
 #include <Geode/modify/MoreOptionsLayer.hpp>
 #include <alphalaneous.alphas_geode_utils/ObjectModify.hpp>
-#include <emerald/make/Make.hpp>
+#include <emerald/Emerald.hpp>
 
 #include "Popup.hpp"
 
 using namespace geode::prelude;
-using namespace emerald;
+using namespace emerald::prelude;
 
 class $modify(CalcSettingsLayer, GameSettingsLayer) {
     void addSpecialContent() {
@@ -28,7 +28,7 @@ class $modify(CalcSettingsLayer, GameSettingsLayer) {
                         "The audio offset input could not be found. Before reporting as a bug, check if you have another mod that changes the settings menu.",
                         "Ok"
                     )->show();
-                    OffsetCalcPopup::create(input, OffsetCalcPopup::PopupDesign::RobVibeCoder)->show();
+                    OffsetCalcPopup::create(input, RobVibed2209)->show();
                 }
             ).scale(.84f)
                 .baseScale(.84f)
@@ -63,7 +63,7 @@ class $modify(CalcOptionsLayer, MoreOptionsLayer) {
                     "The audio offset input could not be found. Before reporting as a bug, check if you have another mod that changes the settings menu.",
                     "Ok"
                 )->show();
-                OffsetCalcPopup::create(m_offsetInput, OffsetCalcPopup::PopupDesign::RobTop)->show();
+                OffsetCalcPopup::create(m_offsetInput, Standard)->show();
             }
         ))
             .id("offset-calc"_spr)
@@ -80,7 +80,6 @@ class $modify(CalcOptionsLayer, MoreOptionsLayer) {
 
 #endif
 
-// TODO 2.2091: When AGU / Settings+ are ported
 class $nodeModify(MySettingCell, SettingCell) {
     void modify() {
         if (getID() != "Song Offset (MS)") return;
@@ -90,7 +89,7 @@ class $nodeModify(MySettingCell, SettingCell) {
         auto offsetCalc = CCMenuItemExt::createSpriteExtra(spr, [this](auto btn) {
             auto gti = static_cast<TextInput*>(this->getChildByIDRecursive("input"));
             if (!gti) return FLAlertLayer::create("Error", "The audio offset input could not be found.", "Ok")->show();
-            OffsetCalcPopup::create(OffsetCalcPopup::PopupDesign::RobTop, gti)->show();
+            OffsetCalcPopup::create(Standard, gti)->show();
         });
         offsetCalc->setID("offset-calc");
         offsetCalc->setPosition({-90.f, 0});
@@ -105,7 +104,52 @@ $on_mod(Loaded) {
                 FLAlertLayer::create("Sorry!", "Only one instance of the popup can be open at a time.", "Ok")->show();
                 return;
             }
-            OffsetCalcPopup::create(nullptr, OffsetCalcPopup::PopupDesign::Geode)->show();
+            OffsetCalcPopup::create(nullptr, Geode)->show();
         }
+    }).leak();
+
+    ButtonSettingPressedEventV3(Mod::get(), "thx").listen([] (auto buttonKey) {
+        static std::vector<ThanksPopup::Credit> credits = {
+            PlayerCredit{
+                .username = "RobTop",
+                .accountId = 71,
+                .userId = 16,
+                .whatFor = "Sound effects from the sound library.",
+                .btns = {
+                    {"gj_twIcon_001.png", "https://x.com/RobTopGames"},
+                    {"homepage.png"_gode, "https://robtopgames.com"}
+                }
+            },
+            PlayerCredit{
+                .username = "Italian APK Downloader",
+                .accountId = 2352134,
+                .userId = 12079683,
+                .whatFor = "Created this idea in his 2.11 Android mod menu.",
+                .btns = {
+                    {"gj_twIcon_001.png", "https://x.com/IAD_Official_"},
+                    {"gj_ytIcon_001.png", "https://www.youtube.com/user/italianapkdownloader"}
+                }
+            },
+            PlayerCredit{
+                .username = "MysticAxolotl",
+                .accountId = 16117243,
+                .userId = 159151843,
+                .whatFor = "Suggested customizing the number of beats",
+                .btns = {
+                    {"github.png"_gode, "https://github.com/MysticAx0lotl"}
+                }
+            },
+            PlayerCredit{
+                .username = "anasisma02",
+                .accountId = -1,
+                .userId = -1,
+                .whatFor = "PRing the keybind setting (don't know gd profile)",
+                .btns = {
+                    {"source_generic.png"_gode, "https://codeberg.org/anasisma02"}
+                },
+                .icon = std::nullopt,
+            },
+        };
+        ThanksPopup::create(Geode, credits)->show();
     }).leak();
 }

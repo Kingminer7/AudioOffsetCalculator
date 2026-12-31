@@ -1,5 +1,5 @@
 {
-    "geode": "6.0.0-beta.1",
+    "geode": "6.2.0",
     "gd": {
         "win": "2.2091",
         "android": "2.2091",
@@ -8,7 +8,7 @@
     },
     "id": "km7dev.audio-offset",
     "name": "Audio Offset Calculator",
-    "version": "1.1.7",
+    "version": "1.2.0",
     "developer": "km7dev",
     "description": "Easily set your audio offset",
     "dependencies": {
@@ -21,7 +21,8 @@
         ]
     },
     "links": {
-        "source": "https://codeberg.org/km7dev/AudioOffsetCalculator"
+        "community": "https://discord.gg/UJrGkkSzXc",
+        "source": "https://github.com/kingminer7/AudioOffsetCalculator"
     },
     "settings": {
         "open-btn": {
@@ -49,6 +50,12 @@
             "name": "Tap Key",
             "description": "Press this instead of clicking the Sync button.",
             "default": "Space"
+        },
+        "thx": {
+            "type": "button",
+            "buttons": {
+                "thx": "Special Thanks"
+            }
         }
     },
     "tags": [
