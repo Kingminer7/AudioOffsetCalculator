@@ -43,6 +43,12 @@
             },
             "name": "Audio beats",
             "description": "How many beats to use to determine your offset. 8 or above is recommended."
+        },
+        "sync-key": {
+            "type": "keybind",
+            "name": "Tap Key",
+            "description": "Press this instead of clicking the Sync button.",
+            "default": "Space"
         }
     },
     "tags": [
