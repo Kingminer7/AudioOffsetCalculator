@@ -10,7 +10,7 @@ using namespace emerald::prelude;
 
 bool OffsetCalcPopup::init(CCTextInputNode* node, Style style) {
     if (!Popup::init(240, 160, getBackgroundSprite(style))) return false;
-    addExtraBackground(this, style);
+    addExtraBackground(m_mainLayer, style);
     setTitle("Audio Sync Calculator");
     setID("OffsetCalcPopup"_spr);
 

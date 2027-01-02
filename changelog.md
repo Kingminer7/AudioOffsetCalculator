@@ -1,3 +1,7 @@
+# 1.2.1
+
+- Fix a funny bug with the popup being messed up
+
 # 1.2.0
 
 - Added a keybind for sync ([pull #3 on codeberg by anasisma02](https://codeberg.org/km7dev/AudioOffsetCalculator/pulls/3))
